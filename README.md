@@ -76,6 +76,14 @@ pip install psycopg2-binary sentence-transformers redis requests
 
 ---
 
+## ⚠️ Security Notes
+* The default PostgreSQL password in `docker-compose.yml` is a **placeholder**. If you modify port bindings to expose services beyond localhost, **you must change the default password** via environment variables.
+* All ports are bound to `127.0.0.1` by default, completely blocking external network access.
+* Never commit `.env` files containing real credentials to version control.
+* After accumulating ~500+ shards, run `REINDEX INDEX intelligence_shards_embedding_idx;` in PostgreSQL for optimal vector search performance.
+
+---
+
 ## 🤝 Contributing
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 

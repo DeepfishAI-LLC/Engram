@@ -164,42 +164,43 @@ class Filter:
 
             # Search for relevant shards above similarity threshold
             conn = self._get_db()
-            cur = conn.cursor()
-            cur.execute("""
-                SELECT id, shard_type, content, importance, created_at,
-                       1 - (embedding <=> %s::vector) as similarity
-                FROM intelligence_shards
-                WHERE agent_id = %s
-                  AND 1 - (embedding <=> %s::vector) >= %s
-                ORDER BY similarity DESC
-                LIMIT %s
-            """, (query_vec, agent_id, query_vec, SIMILARITY_THRESHOLD, MAX_RECALL_SHARDS))
-
-            shards = cur.fetchall()
-
-            # ─── RE-RANKER GATE ───
-            # Ask Gemma4 to verify each candidate shard is truly relevant
-            if shards and RE_RANK_ENABLED:
-                verified = []
-                for shard in shards:
-                    sid, stype, content, imp, ts, sim = shard
-                    if self._rerank_shard(last_msg, content):
-                        verified.append(shard)
-                    else:
-                        print(f"[DeepMemory:RERANK] ✂️ Rejected: '{content[:60]}...' (sim={sim:.2f})")
-                shards = verified
-
-            # Update access tracking for retrieved shards
-            if shards:
-                shard_ids = [s[0] for s in shards]
+            try:
+                cur = conn.cursor()
                 cur.execute("""
-                    UPDATE intelligence_shards
-                    SET last_accessed = NOW(), access_count = access_count + 1
-                    WHERE id = ANY(%s)
-                """, (shard_ids,))
-                conn.commit()
+                    SELECT id, shard_type, content, importance, created_at,
+                           1 - (embedding <=> %s::vector) as similarity
+                    FROM intelligence_shards
+                    WHERE agent_id = %s
+                      AND 1 - (embedding <=> %s::vector) >= %s
+                    ORDER BY similarity DESC
+                    LIMIT %s
+                """, (query_vec, agent_id, query_vec, SIMILARITY_THRESHOLD, MAX_RECALL_SHARDS))
 
-            conn.close()
+                shards = cur.fetchall()
+
+                # ─── RE-RANKER GATE ───
+                # Ask Gemma4 to verify each candidate shard is truly relevant
+                if shards and RE_RANK_ENABLED:
+                    verified = []
+                    for shard in shards:
+                        sid, stype, content, imp, ts, sim = shard
+                        if self._rerank_shard(last_msg, content):
+                            verified.append(shard)
+                        else:
+                            print(f"[DeepMemory:RERANK] ✂️ Rejected: '{content[:60]}...' (sim={sim:.2f})")
+                    shards = verified
+
+                # Update access tracking for retrieved shards
+                if shards:
+                    shard_ids = [s[0] for s in shards]
+                    cur.execute("""
+                        UPDATE intelligence_shards
+                        SET last_accessed = NOW(), access_count = access_count + 1
+                        WHERE id = ANY(%s)
+                    """, (shard_ids,))
+                    conn.commit()
+            finally:
+                conn.close()
 
             # Inject shards into context
             if shards:
@@ -288,53 +289,55 @@ class Filter:
 
             # ─── STORE SHARDS ───
             conn = self._get_db()
-            cur = conn.cursor()
-            stored = 0
+            try:
+                cur = conn.cursor()
+                stored = 0
 
-            for shard in shards:
-                importance = shard.get("importance", 0)
-                if importance < IMPORTANCE_THRESHOLD:
-                    continue
+                for shard in shards:
+                    importance = shard.get("importance", 0)
+                    if importance < IMPORTANCE_THRESHOLD:
+                        continue
 
-                content = shard.get("content", "").strip()
-                shard_type = shard.get("type", "intel").strip()
+                    content = shard.get("content", "").strip()
+                    shard_type = shard.get("type", "intel").strip()
 
-                if not content or len(content) < 5:
-                    continue
+                    if not content or len(content) < 5:
+                        continue
 
-                # Check for duplicate/near-duplicate shards
-                shard_vec = self._embed(content)
-                cur.execute("""
-                    SELECT id, content, 1 - (embedding <=> %s::vector) as sim
-                    FROM intelligence_shards
-                    WHERE agent_id = %s
-                      AND 1 - (embedding <=> %s::vector) >= 0.92
-                    LIMIT 1
-                """, (shard_vec, agent_id, shard_vec))
-
-                duplicate = cur.fetchone()
-                if duplicate:
-                    # Update importance if new shard is more important
+                    # Check for duplicate/near-duplicate shards
+                    shard_vec = self._embed(content)
                     cur.execute("""
-                        UPDATE intelligence_shards
-                        SET importance = GREATEST(importance, %s),
-                            created_at = NOW()
-                        WHERE id = %s
-                    """, (importance, duplicate[0]))
-                    continue
+                        SELECT id, content, 1 - (embedding <=> %s::vector) as sim
+                        FROM intelligence_shards
+                        WHERE agent_id = %s
+                          AND 1 - (embedding <=> %s::vector) >= 0.92
+                        LIMIT 1
+                    """, (shard_vec, agent_id, shard_vec))
 
-                # Store new shard
-                cur.execute("""
-                    INSERT INTO intelligence_shards
-                    (agent_id, shard_type, content, importance, embedding, source_context)
-                    VALUES (%s, %s, %s, %s, %s::vector, %s)
-                """, (agent_id, shard_type, content, importance,
-                      shard_vec, conversation_text[:200]))
+                    duplicate = cur.fetchone()
+                    if duplicate:
+                        # Update importance if new shard is more important
+                        cur.execute("""
+                            UPDATE intelligence_shards
+                            SET importance = GREATEST(importance, %s),
+                                created_at = NOW()
+                            WHERE id = %s
+                        """, (importance, duplicate[0]))
+                        continue
 
-                stored += 1
+                    # Store new shard
+                    cur.execute("""
+                        INSERT INTO intelligence_shards
+                        (agent_id, shard_type, content, importance, embedding, source_context)
+                        VALUES (%s, %s, %s, %s, %s::vector, %s)
+                    """, (agent_id, shard_type, content, importance,
+                          shard_vec, conversation_text[:200]))
 
-            conn.commit()
-            conn.close()
+                    stored += 1
+
+                conn.commit()
+            finally:
+                conn.close()
 
             if stored > 0:
                 print(f"[DeepMemory:OUTLET] 🧠 Stored {stored} new intelligence shard(s)")

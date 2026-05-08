@@ -32,6 +32,9 @@ REDIS_CONFIG = {
 # Default expiration for volatile memory (4 hours in seconds)
 ARAM_TTL = 14400
 
+# Maximum size per ARAM topic value (~50KB) to prevent runaway writes
+MAX_ARAM_VALUE_SIZE = 50000
+
 # ═══════════════════════════════════════════════════════════════
 
 class Tools:
@@ -52,7 +55,7 @@ class Tools:
         # Open WebUI tool context varies. We default to 'global' if model info is unavailable.
         return "active_agent"
 
-    def write_aram(self, topic: str, content: str, __user__: dict = {}) -> str:
+    def write_aram(self, topic: str, content: str, __user__: dict = None) -> str:
         """
         Write or append notes to your short-term ARAM scratchpad.
         Use this to remember temporary facts, prices, or lists during a task.
@@ -68,6 +71,8 @@ class Tools:
             # Check if key exists to append, or create new
             existing = r.get(key)
             if existing:
+                if len(existing) + len(content) > MAX_ARAM_VALUE_SIZE:
+                    return f"ARAM topic '{topic}' is full ({MAX_ARAM_VALUE_SIZE} chars). Clear it before adding more."
                 new_content = f"{existing}\n- {content}"
             else:
                 new_content = f"- {content}"
@@ -77,7 +82,7 @@ class Tools:
         except Exception as e:
             return f"Failed to write to ARAM: {str(e)}"
 
-    def read_aram(self, topic: str, __user__: dict = {}) -> str:
+    def read_aram(self, topic: str, __user__: dict = None) -> str:
         """
         Read your notes from a specific short-term ARAM topic.
         
@@ -96,7 +101,7 @@ class Tools:
         except Exception as e:
             return f"Failed to read from ARAM: {str(e)}"
 
-    def clear_aram(self, topic: str, __user__: dict = {}) -> str:
+    def clear_aram(self, topic: str, __user__: dict = None) -> str:
         """
         Clear your notes for a specific ARAM topic once a task is fully complete.
         
