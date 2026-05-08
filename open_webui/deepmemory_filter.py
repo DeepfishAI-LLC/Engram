@@ -1,6 +1,8 @@
 """
 title: Sovereign DeepMemory — Oracle-Style Intelligence Sharding
-author: Director
+author: Jeffrey Woodson (DeepfishAI LLC)
+author_url: https://deepfishai.com
+author_email: director@deepfishAI.com
 version: 0.2.0
 description: >
     Agent-agnostic persistent memory engine. Uses the local LLM as a distillation

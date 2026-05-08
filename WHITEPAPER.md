@@ -1,4 +1,5 @@
 # Sovereign Cognitive Architecture: A Three-Tiered Memory Model for Autonomous Agents
+**Author:** Jeffrey Woodson | DeepfishAI LLC (director@deepfishAI.com) | [DeepfishAI.com](https://deepfishai.com)
 
 **Abstract:** Current Retrieval-Augmented Generation (RAG) paradigms suffer from "context bloat" and "entity-overlap hallucination," reducing agentic reliability over extended interactions. This paper proposes the Sovereign Cognitive Architecture, a tripartite memory framework—Read-Only Memory (ROM), User RAM (URAM), and Active RAM (ARAM)—designed to eliminate AI amnesia while preserving the immutability of the base agent identity. By employing Oracle-Style Intelligence Sharding and a pre-generation Re-Ranker Gate, we achieve a self-curating, agent-agnostic memory engine capable of long-term persistence without context degradation.
 

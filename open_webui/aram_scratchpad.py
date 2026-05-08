@@ -1,6 +1,8 @@
 """
 title: Sovereign ARAM Scratchpad
-author: Director
+author: Jeffrey Woodson (DeepfishAI LLC)
+author_url: https://deepfishai.com
+author_email: director@deepfishAI.com
 version: 0.1.0
 description: >
     Active RAM (ARAM) for Sovereign Agents. Uses Redis/Valkey to provide

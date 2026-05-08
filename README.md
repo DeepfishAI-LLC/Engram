@@ -1,6 +1,7 @@
 <div align="center">
   <h1>SovereignMemory</h1>
   <p><strong>A Tripartite Cognitive Memory Engine for Local Autonomous Agents</strong></p>
+  <p><em>Authored by <strong>Jeffrey Woodson</strong> | <a href="https://deepfishai.com">DeepfishAI LLC</a></em></p>
 
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
   [![Open WebUI](https://img.shields.io/badge/Open%20WebUI-v0.3%2B-green.svg)](https://github.com/open-webui/open-webui)
@@ -77,6 +78,10 @@ pip install psycopg2-binary sentence-transformers redis requests
 
 ## 🤝 Contributing
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+
+## 🏢 About DeepfishAI
+SovereignMemory was designed and developed by **Jeffrey Woodson** at **[DeepfishAI LLC](https://deepfishai.com)**.  
+For inquiries, architectural consulting, or enterprise deployments, please contact: **director@deepfishAI.com**
 
 ## 📄 License
 [MIT](https://choosealicense.com/licenses/mit/)
