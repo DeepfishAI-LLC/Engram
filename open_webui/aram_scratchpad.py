@@ -1,5 +1,5 @@
 """
-title: Sovereign ARAM Scratchpad
+title: Engram — ARAM Scratchpad
 author: Jeffrey Woodson (DeepfishAI LLC)
 author_url: https://deepfishai.com
 author_email: director@deepfishAI.com

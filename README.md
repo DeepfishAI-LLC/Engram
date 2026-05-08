@@ -1,7 +1,8 @@
 <div align="center">
-  <h1>SovereignMemory</h1>
-  <p><strong>A Tripartite Cognitive Memory Engine for Local Autonomous Agents</strong></p>
-  <p><em>Authored by <strong>Jeffrey Woodson</strong> | <a href="https://deepfishai.com">DeepfishAI LLC</a></em></p>
+  <h1>🧠 Engram</h1>
+  <p><strong>Persistent Cognitive Memory for AI Agents</strong></p>
+  <p><em>by <strong>Jeffrey Woodson</strong> | <a href="https://deepfishai.com">DeepfishAI LLC</a></em></p>
+  <p><code>Give your AI an Engram. It will never forget again.</code></p>
 
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
   [![Open WebUI](https://img.shields.io/badge/Open%20WebUI-v0.3%2B-green.svg)](https://github.com/open-webui/open-webui)
@@ -11,68 +12,102 @@
 
 <br/>
 
-SovereignMemory is a complete, agent-agnostic, drop-in memory infrastructure designed to eliminate **AI Amnesia** and **Context Bloat**. It replaces standard RAG text-dumping with a biological cognitive framework: strict segregation between base identity, long-term subconscious learning, and short-term working memory.
+**Engram** is an open-source, agent-agnostic memory engine that eliminates **AI Amnesia** and **Context Bloat**. Instead of dumping raw conversations into a vector database (standard RAG), Engram uses a biological cognitive framework: an LLM Oracle distills conversations into atomic intelligence units, scores them, and stores only what matters. Your agent grows a real subconscious — not a junk drawer.
+
+> **en·gram** */ˈenˌɡram/* — *n.* A hypothetical permanent change in the brain accounting for the existence of memory; a memory trace.
 
 Read the full theory in our [Whitepaper (WHITEPAPER.md)](WHITEPAPER.md).
 
 ---
 
-## 🧠 The Architecture: ROM, URAM, and ARAM
+## 🧠 The Architecture: ROM → URAM → ARAM
 
-SovereignMemory models biological cognition by separating memory into three distinct tiers:
+Engram models biological cognition by separating memory into three distinct tiers:
 
-1. **ROM (Read-Only Memory) - The Soul**
-   The immutable base personality, system prompts, and protocols of the agent. This is never overwritten by user interactions, ensuring the agent retains its core identity.
+| Tier | Name | Persistence | Powered By | Purpose |
+|------|------|-------------|------------|---------|
+| **ROM** | Read-Only Memory | Permanent | System Prompt | The immutable soul — base personality, protocols, behavioral rules |
+| **URAM** | User RAM | Long-term | PostgreSQL + pgvector | The subconscious — distilled facts, preferences, decisions |
+| **ARAM** | Active RAM | Volatile (4h TTL) | Valkey/Redis | The scratchpad — working memory for active tasks |
 
-2. **URAM (User RAM) - The Subconscious Vault**
-   Powered by PostgreSQL + `pgvector`. Instead of storing raw conversation logs, an LLM *Oracle* distills interactions into atomic "Intelligence Shards", scores them by importance, and stores only high-value facts. Before generation, a **Re-Ranker Gate** ensures only highly relevant shards are injected into the context window, eliminating entity-overlap hallucinations.
+### How It Works
 
-3. **ARAM (Active RAM) - The Volatile Scratchpad**
-   Powered by Valkey/Redis. Agents use ARAM to take temporary notes during complex, multi-step workflows (e.g., flight comparisons). Keys auto-expire via TTL, ensuring short-term tasks don't permanently pollute the agent's Subconscious.
+```
+USER MESSAGE
+     │
+     ▼
+┌─────────────────────────────────────────────┐
+│  INLET: Before the agent responds            │
+│  1. Embed the user's question                │
+│  2. Search pgvector for relevant shards      │
+│  3. Re-Ranker Gate: LLM verifies relevance   │
+│  4. Inject verified memories into context     │
+└─────────────────────────────────────────────┘
+     │
+     ▼
+  AGENT RESPONDS (with memory-augmented context)
+     │
+     ▼
+┌─────────────────────────────────────────────┐
+│  OUTLET: After the agent responds            │
+│  1. Oracle distills conversation into shards  │
+│  2. Scores each shard (1-10 importance)       │
+│  3. Stores only high-value shards (≥ 5)       │
+│  4. Deduplicates against existing memories    │
+└─────────────────────────────────────────────┘
+```
 
 ---
 
 ## 🚀 Features
 
-* **Zero Cloud Dependency:** Runs 100% locally.
-* **Agent Agnostic:** Automatically segments memories by `agent_id`. You can spawn infinite agents that share this single infrastructure without cross-contaminating memories.
-* **Oracle Distillation:** Actively strips noise and small-talk from logs before embedding.
-* **The Re-Ranker Gate:** Prevents irrelevant context injection by verifying memory applicability *before* generation.
-* **Auto-Expiring Scratchpad:** Gives your agent volatile working memory via Redis tools.
+* **Zero Cloud Dependency** — Runs 100% locally. Your data never leaves your machine.
+* **Agent Agnostic** — Automatically segments memories by `agent_id`. Spawn infinite agents on one database without cross-contamination.
+* **Oracle Distillation** — An LLM strips noise and small-talk before embedding. Only intelligence gets stored.
+* **The Re-Ranker Gate** — Prevents false-positive memory injection by verifying relevance *before* generation. Solves entity-overlap hallucinations.
+* **Auto-Expiring Scratchpad** — Gives your agent volatile working memory (ARAM) via Redis. Notes self-destruct after 4 hours.
+* **Duplicate Detection** — Near-duplicate shards are automatically merged, not duplicated.
 
 ---
 
-## ⚙️ Installation & Usage
+## ⚙️ Quick Start
 
-This stack is currently designed as a plug-and-play module for **Open WebUI** but can be adapted for any orchestrator.
+Engram is currently designed as a drop-in module for **[Open WebUI](https://github.com/open-webui/open-webui)** + **[Ollama](https://ollama.com)**, but can be adapted for any LLM orchestrator.
 
-### 1. Spin up the Vaults
-Boot the PostgreSQL (pgvector) and Valkey databases:
+### 1. Spin Up the Memory Vaults
 ```bash
 docker-compose up -d
 ```
+This boots PostgreSQL (with pgvector) and Valkey (Redis) locally, bound to `127.0.0.1`.
 
 ### 2. Install Dependencies
-Ensure your LLM orchestrator environment (e.g., Open WebUI container) has the required python packages:
+Inside your Open WebUI container (or Python environment):
 ```bash
 pip install psycopg2-binary sentence-transformers redis requests
 ```
 
-### 3. Load the Engine into Open WebUI
-1. **The Subconscious (Filter):** Create a new Filter in Open WebUI and paste the code from `open_webui/deepmemory_filter.py`. 
-2. **The Scratchpad (Tool):** Create a new Tool in Open WebUI and paste the code from `open_webui/aram_scratchpad.py`.
-3. **Bind:** Enable both for your desired models/agents.
+### 3. Load Engram into Open WebUI
+1. **The Subconscious (URAM):** Workspace → Functions → Create Filter → Paste `open_webui/deepmemory_filter.py`
+2. **The Scratchpad (ARAM):** Workspace → Tools → Create Tool → Paste `open_webui/aram_scratchpad.py`
+3. **Bind:** Enable both for your desired model/agent.
+
+That's it. Your agent now has persistent, self-curating memory.
 
 ---
 
 ## 🏗️ Repository Structure
 
-* `docker-compose.yml` - One-click deployment for the data layer.
-* `init.sql` - Automatic vector table initialization and IVFFlat indexing.
-* `open_webui/`
-  * `deepmemory_filter.py` - The URAM Subconscious pipeline filter.
-  * `aram_scratchpad.py` - The ARAM Redis Tool.
-* `WHITEPAPER.md` - Technical and academic breakdown of the cognitive framework.
+```
+engram/
+├── docker-compose.yml              # One-click database deployment
+├── init.sql                        # Vector table + index initialization
+├── open_webui/
+│   ├── deepmemory_filter.py        # URAM — The Subconscious (Filter)
+│   └── aram_scratchpad.py          # ARAM — The Scratchpad (Tool)
+├── WHITEPAPER.md                   # Academic breakdown of the cognitive framework
+├── LICENSE                         # MIT
+└── README.md
+```
 
 ---
 
@@ -88,8 +123,8 @@ pip install psycopg2-binary sentence-transformers redis requests
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
 ## 🏢 About DeepfishAI
-SovereignMemory was designed and developed by **Jeffrey Woodson** at **[DeepfishAI LLC](https://deepfishai.com)**.  
-For inquiries, architectural consulting, or enterprise deployments, please contact: **director@deepfishAI.com**
+**Engram** was designed and developed by **Jeffrey Woodson** at **[DeepfishAI LLC](https://deepfishai.com)**.  
+For inquiries, architectural consulting, or enterprise deployments, contact: **director@deepfishAI.com**
 
 ## 📄 License
 [MIT](https://choosealicense.com/licenses/mit/)

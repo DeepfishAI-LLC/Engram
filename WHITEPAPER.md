@@ -1,7 +1,7 @@
-# Sovereign Cognitive Architecture: A Three-Tiered Memory Model for Autonomous Agents
+# Engram: A Three-Tiered Cognitive Memory Model for Autonomous Agents
 **Author:** Jeffrey Woodson | DeepfishAI LLC (director@deepfishAI.com) | [DeepfishAI.com](https://deepfishai.com)
 
-**Abstract:** Current Retrieval-Augmented Generation (RAG) paradigms suffer from "context bloat" and "entity-overlap hallucination," reducing agentic reliability over extended interactions. This paper proposes the Sovereign Cognitive Architecture, a tripartite memory framework—Read-Only Memory (ROM), User RAM (URAM), and Active RAM (ARAM)—designed to eliminate AI amnesia while preserving the immutability of the base agent identity. By employing Oracle-Style Intelligence Sharding and a pre-generation Re-Ranker Gate, we achieve a self-curating, agent-agnostic memory engine capable of long-term persistence without context degradation.
+**Abstract:** Current Retrieval-Augmented Generation (RAG) paradigms suffer from "context bloat" and "entity-overlap hallucination," reducing agentic reliability over extended interactions. This paper introduces **Engram**, a tripartite memory framework—Read-Only Memory (ROM), User RAM (URAM), and Active RAM (ARAM)—designed to eliminate AI amnesia while preserving the immutability of the base agent identity. By employing Oracle-Style Intelligence Sharding and a pre-generation Re-Ranker Gate, Engram achieves a self-curating, agent-agnostic memory engine capable of long-term persistence without context degradation.
 
 ---
 
@@ -38,4 +38,4 @@ To prevent this, the Sovereign Architecture introduces the **Re-Ranker Gate**:
 This trades a minor synchronous latency overhead (~400-800ms) for surgical precision, entirely eliminating context pollution.
 
 ## 4. Conclusion
-The Sovereign Cognitive Architecture provides a scalable, agent-agnostic foundation for true autonomous persistence. By shifting from data-hoarding to intelligence-sharding, agents can maintain high-fidelity relationships with their users indefinitely, operating locally and sovereignly.
+Engram provides a scalable, agent-agnostic foundation for true autonomous persistence. By shifting from data-hoarding to intelligence-sharding, agents can maintain high-fidelity relationships with their users indefinitely, operating locally and sovereignly.
