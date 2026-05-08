@@ -33,12 +33,14 @@ import requests
 #  CONFIGURATION
 # ═══════════════════════════════════════════════════════════════
 
+import os
+
 DB_CONFIG = {
-    "host": "localhost",
-    "port": 5432,
-    "dbname": "sovereign_memory",
-    "user": "postgres",
-    "password": "",  # Local trust auth
+    "host": os.environ.get("SOVEREIGN_DB_HOST", "host.docker.internal"),
+    "port": int(os.environ.get("SOVEREIGN_DB_PORT", 5432)),
+    "dbname": os.environ.get("SOVEREIGN_DB_NAME", "sovereign_memory"),
+    "user": os.environ.get("SOVEREIGN_DB_USER", "postgres"),
+    "password": os.environ.get("SOVEREIGN_DB_PASS", "password"),
 }
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"

@@ -20,9 +20,11 @@ from typing import Optional, Dict, Any
 #  CONFIGURATION
 # ═══════════════════════════════════════════════════════════════
 
+import os
+
 REDIS_CONFIG = {
-    "host": "localhost",
-    "port": 6379,
+    "host": os.environ.get("SOVEREIGN_REDIS_HOST", "host.docker.internal"),
+    "port": int(os.environ.get("SOVEREIGN_REDIS_PORT", 6379)),
     "db": 0,
     "decode_responses": True
 }
