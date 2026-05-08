@@ -18,7 +18,9 @@
 
 Read the full theory in our [Whitepaper (WHITEPAPER.md)](WHITEPAPER.md).
 
----
+<div align="center">
+  <img src="docs/engram_architecture.png" alt="Engram Architecture — ROM, URAM, ARAM" width="600"/>
+</div>
 
 ## 🧠 The Architecture: ROM → URAM → ARAM
 
